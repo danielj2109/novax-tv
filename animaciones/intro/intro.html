@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Intro NOVA X TV</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:100%;height:auto}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Intro de NOVA X TV: la misma N de la caja que se arma pieza por pieza, vestida como el menú tipo consola.
+// intro.html?oscuro=1 la versión oscura; ?cuadros=1 saca todos los cuadros para hacer el video.
+var P=new URLSearchParams(location.search), OSCURO=P.get('oscuro')==='1';
+var cv=document.getElementById('c'), g=cv.getContext('2d');
+var DUR=5.0, FPS=30, AZUL='#33b5f0';
+var T=OSCURO?{r1:'#15171d',r2:'#111318',caja:'#262a35',borde:'#3b4050',texto:'#e4e8f2',barra:'#1b1e27',vacio:'#1c1f28'}
+            :{r1:'#eceef2',r2:'#e6e8ed',caja:'#ffffff',borde:'#b7bcc7',texto:'#5d6472',barra:'#d9dce3',vacio:'#f4f5f8'};
+
+function lim(v){ return v<0?0:v>1?1:v; }
+function tramo(t,a,b){ return lim((t-a)/(b-a)); }
+function suave(x){ return 1-Math.pow(1-x,3); }
+function doble(x){ return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+function rebote(x){ if(x<=0) return 0; if(x>=1) return 1; var s=1.9; x-=1; return 1+(s+1)*x*x*x+s*x*x; }
+
+function fondo(t){
+  g.fillStyle=T.r1; g.fillRect(0,0,1920,1080);
+  g.fillStyle=T.r2; for(var y=3;y<1080;y+=6) g.fillRect(0,y,1920,3);
+  var l=g.createRadialGradient(960,470,40,960,470,900);
+  l.addColorStop(0,OSCURO?'rgba(51,181,240,.13)':'rgba(255,255,255,.95)'); l.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=l; g.fillRect(0,0,1920,1080);
+}
+
+// ---------- la N de la caja (mismas medidas que su intro, a 1920x1080)
+function poli(pts){ g.beginPath(); pts.forEach(function(p,i){ i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); }); g.closePath(); }
+var IZQ=[[798,339],[888.7,483],[888.7,690],[798,690]],
+    CINTA=[[804,329.2],[895.5,329.2],[1116,690],[1024.5,690]],
+    DER=[[1032,329.2],[1122.7,329.2],[1122.7,681],[1032,537]];
+function pieza(pts,claro,fuerte){
+  var d=g.createLinearGradient(0,329,0,690); d.addColorStop(0,claro); d.addColorStop(.5,fuerte); d.addColorStop(1,'#1587c4');
+  poli(pts); g.fillStyle=d;
+  g.save(); g.shadowColor=OSCURO?'rgba(51,181,240,.75)':'rgba(30,70,120,.30)'; g.shadowBlur=OSCURO?42:26; g.shadowOffsetY=OSCURO?0:14; g.fill(); g.restore();
+  g.save(); poli(pts); g.clip();                                   // brillo de la mitad de arriba
+  var b=g.createLinearGradient(0,329,0,500); b.addColorStop(0,'rgba(255,255,255,.55)'); b.addColorStop(1,'rgba(255,255,255,.08)');
+  g.fillStyle=b; g.beginPath(); g.moveTo(760,320); g.lineTo(1160,320); g.lineTo(1160,455); g.quadraticCurveTo(960,520,760,455); g.fill(); g.restore();
+  poli(pts); g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=3; g.stroke();
+}
+function letraN(t){
+  var a=suave(tramo(t,.30,.85)), b=suave(tramo(t,.42,.97)), c=doble(tramo(t,.62,1.18));
+  function parte(p,y,alto,pts,claro,fuerte){ if(p<=0) return; g.save(); if(p<1){ g.beginPath(); g.rect(700,y,520,alto); g.clip(); } pieza(pts,claro,fuerte); g.restore(); }   // ya completa: sin recorte, para no cortar la sombra
+  parte(a,700-390*a,400,IZQ,'#7fd6fb','#33b5f0');       // sube
+  parte(b,300,25+390*b,DER,'#7fd6fb','#33b5f0');        // baja
+  parte(c,300,25+390*c,CINTA,'#9be2ff','#45c0f5');      // la cinta cruza
+}
+function ondas(t){
+  [0,.14,.28].forEach(function(r){
+    var x=tramo(t,1.16+r,2.0+r); if(x<=0||x>=1) return;
+    g.beginPath(); g.arc(960,510,190+suave(x)*520,0,7); g.strokeStyle='rgba(51,181,240,'+(.55*(1-x))+')'; g.lineWidth=14*(1-x)+2; g.stroke();
+  });
+  var x=tramo(t,1.16,1.75); if(x>0&&x<1) for(var i=0;i<14;i++){                       // chispas
+    var an=i/14*6.283+.2, d=230+suave(x)*(150+(i%3)*60), r=(9+(i%3)*4)*(1-x);
+    estrella(960+Math.cos(an)*d,510+Math.sin(an)*d*.82,r*1.8,'rgba(51,181,240,'+(1-x)+')');
+  }
+}
+function estrella(x,y,r,color){ g.save(); g.translate(x,y); g.fillStyle=color; g.beginPath();
+  g.moveTo(0,-r); g.quadraticCurveTo(0,0,r,0); g.quadraticCurveTo(0,0,0,r); g.quadraticCurveTo(0,0,-r,0); g.quadraticCurveTo(0,0,0,-r); g.fill(); g.restore(); }
+
+// ---------- «NOVA X TV» con las letras de la caja (trazos redondos, la A sin travesaño)
+function trazo(pts){ g.beginPath(); pts.forEach(function(p,i){ i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); }); g.stroke(); }
+var LETRAS=[                                       // [x, ancho, dibujo(medio ancho)]
+  [0,60,function(){ trazo([[-30,40],[-30,-40],[30,40],[30,-40]]); }],
+  [128,68,function(){ g.beginPath(); g.ellipse(0,5,33,35,0,0,7); g.stroke(); }],
+  [258,70,function(){ trazo([[-35,-40],[0,40],[35,-40]]); }],
+  [386,70,function(){ trazo([[-35,40],[0,-40],[35,40]]); }],
+  [598,62,function(){ trazo([[-31,-40],[31,40]]); trazo([[31,-40],[-31,40]]); }],
+  [827,62,function(){ trazo([[-31,-40],[31,-40]]); trazo([[0,-40],[0,40]]); }],
+  [903,70,function(){ trazo([[-35,-40],[0,40],[35,-40]]); }]
+];
+function palabra(t){
+  var x0=960-(982-30)/2;                                   // centrado contando la pastilla de TV
+  var pTV=rebote(tramo(t,2.50,2.90));
+  if(pTV>0){ g.save(); g.translate(x0+864,720); g.scale(pTV,pTV);
+    var d=g.createLinearGradient(0,-74,0,74); d.addColorStop(0,'#6fd0fa'); d.addColorStop(1,'#1c93d3');
+    g.fillStyle=d; g.shadowColor='rgba(20,90,140,.35)'; g.shadowBlur=20; g.shadowOffsetY=10;
+    g.beginPath(); g.roundRect(-118,-72,236,144,72); g.fill(); g.shadowColor='transparent'; g.strokeStyle='#fff'; g.lineWidth=6; g.stroke(); g.restore(); }
+  LETRAS.forEach(function(L,i){
+    var ini=1.82+i*.085+(i>4?.08:0), p=rebote(tramo(t,ini,ini+.42)); if(p<=0) return;
+    var salto=Math.sin(lim((t-3.0-i*.05)/.3)*Math.PI)*-16;           // una ola al final
+    g.save(); g.translate(x0+L[0],720+(1-p)*90+salto); g.scale(p,p); g.lineCap='round'; g.lineJoin='round';
+    g.strokeStyle=i>4?'#ffffff':T.texto; g.lineWidth=i>4?13:16; if(i>4) g.scale(.82,.82);
+    if(OSCURO&&i<=4){ g.shadowColor='rgba(180,210,255,.45)'; g.shadowBlur=18; }
+    L[2](); g.restore();
+  });
+}
+
+// ---------- la manito toca y entra al menú
+var FORMA=new Path2D('M22 6c0-6 10-6 10 0v24c2-4 9-3 9 2 2-4 9-2 9 3 3-3 9-1 9 4v13c0 14-8 22-21 22-10 0-15-4-20-13L8 44c-3-6 5-10 9-5l5 7Z');
+function manito(t){
+  var llega=suave(tramo(t,2.75,3.35)); if(llega<=0||t>4.05) return;
+  var toque=Math.sin(tramo(t,3.35,3.60)*Math.PI);
+  var x=1760-(1760-1330)*llega, y=1180-(1180-735)*llega;
+  g.save(); g.globalAlpha=1-tramo(t,3.75,4.0); g.translate(x-toque*12,y-toque*8); g.rotate(-.5); g.scale(2.5-toque*.28,2.5-toque*.28); g.translate(-27,-4);
+  g.shadowColor='rgba(0,0,0,.30)'; g.shadowBlur=16; g.shadowOffsetY=10; g.fillStyle='#fff'; g.fill(FORMA); g.shadowColor='transparent';
+  g.strokeStyle='#2b6cb0'; g.lineWidth=3.5; g.lineJoin='round'; g.stroke(FORMA); g.restore();
+  var o=tramo(t,3.45,3.95); if(o>0&&o<1){ g.beginPath(); g.arc(1322,728,20+suave(o)*150,0,7); g.strokeStyle='rgba(51,181,240,'+(1-o)+')'; g.lineWidth=10*(1-o)+2; g.stroke(); }
+}
+
+// ---------- el menú se arma: los mismos cuadros y la misma barra del inicio, para pasar sin salto
+function menu(t){
+  for(var i=0;i<12;i++){
+    var c=i%4, f=Math.floor(i/4), ini=3.82+(c+f)*.075, p=rebote(tramo(t,ini,ini+.42)); if(p<=0) continue;
+    var x=135+c*420+195, y=56+f*250+111;
+    g.save(); g.translate(x,y); g.scale(p,p); g.shadowColor='rgba(30,40,70,.18)'; g.shadowBlur=8; g.shadowOffsetY=6;
+    g.fillStyle=T.caja; g.beginPath(); g.roundRect(-195,-111,390,222,30); g.fill(); g.shadowColor='transparent';
+    g.strokeStyle=T.borde; g.lineWidth=5; g.stroke(); g.fillStyle=T.vacio; g.beginPath(); g.roundRect(-184,-100,368,200,20); g.fill(); g.restore();
+  }
+  var b=suave(tramo(t,3.95,4.55)); if(b<=0) return;
+  g.save(); g.translate(0,790+(1-b)*320);
+  var barra=new Path2D('M0 40H330C470 40 500 8 640 8H1280C1420 8 1450 40 1590 40H1920V290H0Z');
+  g.fillStyle=T.barra; g.fill(barra); g.strokeStyle=AZUL; g.lineWidth=6; g.stroke(barra); g.restore();
+}
+
+function cuadro(t){
+  fondo(t);
+  var sale=doble(tramo(t,3.62,4.05));                         // el logo se acerca y desaparece
+  var sube=doble(tramo(t,1.55,2.15));                         // la N sube para hacer sitio al nombre
+  var pop=Math.sin(tramo(t,1.14,1.52)*Math.PI);
+  if(sale<1){
+    g.save(); g.globalAlpha=1-sale; g.translate(960,510); g.scale(1+sale*.45,1+sale*.45); g.translate(-960,-510);
+    ondas(t);
+    g.save(); var s=1-.30*sube+.09*pop; g.translate(960,510-110*sube); g.scale(s,s); g.translate(-960,-510); letraN(t); g.restore();
+    palabra(t);
+    g.restore();
+  }
+  menu(t);
+  manito(t);
+  var negro=1-suave(tramo(t,0,.38)); if(negro>0){ g.fillStyle='rgba(0,0,0,'+negro+')'; g.fillRect(0,0,1920,1080); }
+}
+
+if(P.get('cuadros')==='1'){
+  var pre=document.createElement('pre'); pre.id='salida';
+  var n=Math.round(DUR*FPS), partes=[];
+  for(var i=0;i<n;i++){ cuadro(i/FPS); partes.push(cv.toDataURL('image/jpeg',.94).split(',')[1]); }
+  pre.textContent=partes.join('\n'); pre.style.display='none'; document.body.appendChild(pre);
+} else {
+  var t0=null; (function anda(ms){ if(t0===null) t0=ms||0; cuadro(Math.min(DUR,(((ms||0)-t0)/1000)%(DUR+1))); requestAnimationFrame(anda); })();
+}
+</script>
+</body>
+</html>

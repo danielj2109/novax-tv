@@ -1,0 +1,7 @@
+build/
+platform-tools/
+*.keystore
+*.jks
+*_LEEME.txt
+*.idsig
+__pycache__/

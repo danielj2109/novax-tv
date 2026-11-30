@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="botones_nombre">Botones NOVA X TV</string>
+    <string name="botones_desc">La rueda del control abre la barra lateral en cualquier app.</string>
+</resources>

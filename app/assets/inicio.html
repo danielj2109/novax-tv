@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>NOVA X TV</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:"Google Sans",Roboto,"Segoe UI",sans-serif}
+#escena{--r1:#eceef2;--r2:#e6e8ed;--caja:#fff;--borde:#b7bcc7;--texto:#5d6472;--barra:#d9dce3;--btn1:#fff;--btn2:#dde0e7;
+  position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;color:var(--texto);transform:translate(-50%,-50%);
+  background:repeating-linear-gradient(180deg,var(--r1) 0 3px,var(--r2) 3px 6px)}
+#escena.oscuro{--r1:#15171d;--r2:#111318;--caja:#262a35;--borde:#3b4050;--texto:#cfd4e0;--barra:#1b1e27;--btn1:#333846;--btn2:#222631}
+.pantalla{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .1s,visibility .1s}
+.pantalla.ver{opacity:1;visibility:visible}
+#paginas{position:absolute;left:0;top:0;height:790px;transition:transform .2s ease-out;will-change:transform}
+.canal{position:absolute;width:390px;height:222px;border-radius:30px;background:var(--caja);border:5px solid var(--borde);padding:6px;box-shadow:0 6px 0 rgba(30,40,70,.14);transition:transform .08s}
+.cara{width:100%;height:100%;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;position:relative;overflow:hidden;text-align:center;color:#fff;padding:0 14px}
+.cara .banda{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cara .ico{width:112px;height:112px;object-fit:contain;margin-bottom:8px}
+.cara b{font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cara small{font-size:24px;margin-top:6px;opacity:.85}
+.cara.vacio{font-size:56px;color:var(--borde);background:repeating-linear-gradient(180deg,transparent 0 5px,rgba(130,140,165,.12) 5px 8px)}
+.sel{border-color:#33b5f0!important;transform:scale(1.08);box-shadow:0 0 0 6px rgba(51,181,240,.35),0 18px 30px rgba(40,110,160,.35)!important;z-index:3}
+.sel.lleva{border-color:#e6a800!important;transform:scale(1.15);box-shadow:0 0 0 8px rgba(230,168,0,.45),0 30px 46px rgba(0,0,0,.45)!important;animation:flota .9s ease-in-out infinite}
+@keyframes flota{50%{transform:scale(1.15) rotate(1.4deg) translateY(-8px)}}
+#pista{position:absolute;left:50%;top:1030px;transform:translateX(-50%);z-index:5;background:#e6a800;color:#1c1500;border-radius:30px;padding:6px 34px;font-size:26px;white-space:nowrap;display:none}
+#escena.quieto *{transition:none!important}
+#globo{position:absolute;z-index:4;background:var(--caja);border:4px solid #33b5f0;border-radius:40px;padding:8px 40px;font-size:30px;white-space:nowrap;transform:translateX(-50%);transition:left .15s,top .15s,opacity .15s}
+.flecha{position:absolute;top:378px;width:0;height:0;border-top:34px solid transparent;border-bottom:34px solid transparent;transition:opacity .2s}
+#izq{left:34px;border-right:52px solid #33b5f0}#der{right:34px;border-left:52px solid #33b5f0}
+#barra{position:absolute;left:0;top:790px}
+#barra path{fill:var(--barra)}
+#hora{position:absolute;left:0;right:0;top:842px;text-align:center;font-size:104px;letter-spacing:.03em}
+#fecha{position:absolute;left:0;right:0;top:982px;text-align:center;font-size:42px}
+.boton{position:absolute;top:874px;width:158px;height:158px;border-radius:50%;background:linear-gradient(180deg,var(--btn1),var(--btn2));border:7px solid #33b5f0;box-shadow:0 8px 16px rgba(30,40,70,.3);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.boton.sel{transform:scale(1.14)}
+.boton svg{width:82px;height:82px;color:var(--texto)}
+.rot{position:absolute;top:1038px;width:240px;text-align:center;font-size:26px}
+#colores{position:absolute;left:300px;right:300px;top:1036px;display:flex;justify-content:center;gap:24px;font-size:20px;opacity:.75;white-space:nowrap}
+#colores i{display:inline-block;width:20px;height:20px;border-radius:50%;margin-right:8px;vertical-align:-3px}
+#vista{position:absolute;left:285px;top:54px;width:1350px;height:775px;border-radius:52px;background:#fff;border:8px solid #33b5f0;padding:14px;box-shadow:0 12px 0 rgba(20,60,100,.18);transform:scale(.85);transition:transform .12s ease-out;will-change:transform}
+#canal.ver #vista{transform:scale(1)}
+#arte{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+#arte .banda{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#arte .ico{width:256px;height:256px;margin-bottom:24px}
+#arte b{font-size:100px;font-weight:500;max-width:90%}
+.pildora{position:absolute;top:888px;width:560px;height:136px;border-radius:80px;display:flex;align-items:center;justify-content:center;font-size:54px;background:linear-gradient(180deg,var(--btn1),var(--btn2));border:7px solid var(--borde);box-shadow:0 7px 0 rgba(30,40,70,.18);transition:transform .08s}
+.pildora.sel{transform:scale(1.06)}
+#cab{position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(180deg,var(--btn1),var(--btn2));border-bottom:6px solid #33b5f0;display:flex;align-items:center;padding:0 120px;font-size:64px}
+.fila{position:absolute;left:360px;width:1200px;height:86px;border-radius:60px;background:linear-gradient(180deg,var(--btn1),var(--btn2));border:6px solid var(--borde);display:flex;align-items:center;justify-content:space-between;padding:0 66px;font-size:42px;box-shadow:0 5px 0 rgba(30,40,70,.12);transition:transform .08s}
+.fila b{font-weight:400}
+.fila span{font-size:32px;opacity:.7}
+.fila.sel{transform:scale(1.05)}
+.capa{position:absolute;z-index:6;opacity:0;visibility:hidden;transition:opacity .22s,transform .22s,visibility .22s}
+.capa.ver{opacity:1;visibility:visible;transform:none!important}
+.ventana{left:510px;top:70px;width:900px;max-height:940px;border-radius:50px;border:8px solid #33b5f0;background:linear-gradient(180deg,var(--btn1),var(--btn2));padding:40px 60px 20px;transform:scale(.85);box-shadow:0 30px 70px rgba(0,0,0,.45);color:var(--texto)}
+.ventana h2{font-size:50px;font-weight:500;margin-bottom:28px}
+.op{height:94px;border-radius:60px;border:6px solid var(--borde);background:var(--caja);display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:36px;margin-bottom:18px}
+.op span{font-size:28px;opacity:.7}
+.op.sel{box-shadow:0 0 0 6px rgba(51,181,240,.35)!important;transform:scale(1.03)}
+#aviso{position:absolute;left:50%;bottom:300px;transform:translateX(-50%);background:rgba(20,24,34,.94);color:#fff;border-radius:50px;padding:22px 52px;font-size:34px;opacity:0;transition:opacity .25s;z-index:9;white-space:nowrap}
+#aviso.ver{opacity:1}
+#mano{position:absolute;left:0;top:0;width:100px;height:119px;z-index:7;pointer-events:none;transition:transform .08s linear;will-change:transform}
+#telon{position:absolute;inset:0;background:#000;z-index:20;display:none}
+/* tarjeta del partido */
+#partido{left:410px;top:130px;width:1100px;height:660px;border-radius:50px;border:8px solid #e6c35c;background:linear-gradient(160deg,#2c4488,#0a1230);color:#fff;text-align:center;transform:scale(.8);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+#partido h2{margin-top:44px;font-size:36px;letter-spacing:.3em;color:#e6c35c;font-weight:500}
+#partido .duelo{display:flex;align-items:center;justify-content:center;gap:50px;margin-top:48px}
+#partido .duelo div{width:370px}
+#partido .duelo img,#partido .duelo em{display:block;margin:0 auto 18px}
+#partido .duelo b{font-size:44px;font-weight:500}
+#partido .duelo i{font-style:normal;font-size:52px;opacity:.6}
+#partido p{margin-top:40px;font-size:36px}
+#partido small{display:block;margin-top:30px;font-size:28px;opacity:.6}
+/* pantalla completa */
+#madrid{inset:0;color:#f4f5f8;transform:scale(1.06);overflow:hidden;
+  background:radial-gradient(900px 520px at 8% -8%,rgba(120,150,255,.38),transparent 62%),radial-gradient(800px 480px at 64% -12%,rgba(150,120,255,.28),transparent 60%),linear-gradient(165deg,#141b45 0%,#0b0e24 52%,#05060d 100%)}
+#madrid .cancha{position:absolute;left:0;top:0;opacity:.09}
+#madrid .k{position:absolute;left:72px;top:44px;display:flex;align-items:center;gap:20px;font-size:34px;letter-spacing:.34em;font-weight:700;color:#f0cf74}
+#madrid .k i{width:10px;height:48px;border-radius:6px;background:linear-gradient(#fff3c4,#c79a2e)}
+#madrid .tabs{position:absolute;left:640px;top:40px;display:flex;gap:8px;padding:8px;border-radius:50px;background:rgba(255,255,255,.08)}
+#madrid .tabs span{padding:10px 44px;border-radius:40px;font-size:27px;font-weight:700;color:#b9c0da}
+#madrid .tabs span.on{background:linear-gradient(#ffe39a,#d8ac3f);color:#191204}
+#madrid .hora{position:absolute;right:72px;top:46px;font-size:36px;color:#dfe3f2}
+#madrid .hero{position:absolute;left:72px;top:140px;width:1100px;height:600px;border-radius:40px;text-align:center;border:2px solid rgba(240,207,116,.45);background:linear-gradient(150deg,rgba(54,72,150,.55),rgba(12,16,40,.88) 60%);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+#madrid .comp{margin-top:34px;font-size:24px;letter-spacing:.34em;color:#f0cf74;font-weight:700}
+#madrid .eq{position:absolute;top:96px;width:360px;text-align:center}
+#madrid .eq img,#madrid .eq em{display:block;margin:0 auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+#madrid .eq b{display:block;font-size:46px;height:66px;line-height:66px;white-space:nowrap;margin-top:12px}
+#madrid .eq small{display:block;font-size:23px;letter-spacing:.2em;color:#9aa3c4}
+#madrid .medio{position:absolute;left:380px;width:340px;top:150px}
+#madrid .medio em{display:block;font-style:normal;font-size:84px;font-weight:800}
+#madrid .medio p{font-size:28px;color:#cdd3ea;margin-top:8px;line-height:1.35}
+#madrid .medio strong{font-size:40px;color:#fff}
+#madrid .cuenta{position:absolute;left:0;right:0;top:446px;display:flex;justify-content:center;gap:20px}
+#madrid .cuenta div{width:130px;padding:6px 0 10px;border-radius:20px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1)}
+#madrid .cuenta b{display:block;font-size:46px;line-height:1.15}
+#madrid .cuenta span{font-size:18px;letter-spacing:.2em;color:#9aa3c4}
+#madrid .tit{position:absolute;left:72px;top:786px;font-size:22px;letter-spacing:.3em;color:#9aa3c4;font-weight:700}
+#madrid .forma{position:absolute;left:72px;top:836px;display:flex;gap:20px}
+#madrid .res{width:204px;height:156px;border-radius:24px;background:rgba(255,255,255,.06);border-top:6px solid #4a516b;text-align:center;padding-top:12px}
+#madrid .res i{font-style:normal;font-size:20px;letter-spacing:.14em;font-weight:800}
+#madrid .marc{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0}
+#madrid .marc b{font-size:38px}
+#madrid .res span{display:block;font-size:19px;color:#b9c0da;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+#madrid .der{position:absolute;left:1216px;top:140px;width:632px;height:870px;border-radius:40px;background:rgba(6,8,22,.72);border:1px solid rgba(255,255,255,.1);padding:30px 22px}
+#madrid .der h3{font-size:34px;padding:0 16px 14px;font-weight:600}
+#madrid .fl{display:flex;align-items:center;height:58px;margin-top:7px;border-radius:16px;font-size:27px;background:rgba(255,255,255,.045);padding:0 18px 0 14px}
+#madrid .fl::before{content:"";width:6px;height:34px;border-radius:4px;background:var(--z,transparent);margin-right:10px}
+#madrid .fl span{width:64px;text-align:center;color:#c3c9de}
+#madrid .fl span.n{width:44px;font-weight:700;color:#fff}
+#madrid .fl span.e{flex:1;width:auto;text-align:left;padding-left:14px;color:#f4f5f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:26px}
+#madrid .fl span.p{font-weight:800;color:#fff;font-size:30px}
+#madrid .fl img,#madrid .fl em{flex:none;margin-left:14px}
+#madrid .fl.enc{height:36px;background:none;letter-spacing:.14em}
+#madrid .fl.enc span{color:#8890b0;font-size:19px;font-weight:700}
+#madrid .fl.yo{background:linear-gradient(90deg,rgba(240,207,116,.34),rgba(240,207,116,.10));box-shadow:inset 0 0 0 2px #e6c35c}
+#madrid .fl.yo span.e{font-weight:800;color:#fff3c4}
+#madrid .mas{text-align:center;margin-top:10px;font-size:22px;color:#8890b0}
+#madrid .nota{position:absolute;left:72px;bottom:20px;font-size:21px;color:#737b9c}
+#madrid .ayu{position:absolute;right:72px;bottom:12px;font-size:21px;color:#9aa3c4}
+.sinescudo{display:inline-block;border-radius:50%;background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+<div id="escena">
+  <div class="pantalla ver" id="menu">
+    <div id="paginas"></div>
+    <div id="globo"></div>
+    <div class="flecha" id="izq"></div><div class="flecha" id="der"></div>
+    <svg id="barra" width="1920" height="290" viewBox="0 0 1920 290"><path d="M0 40H330C470 40 500 8 640 8H1280C1420 8 1450 40 1590 40H1920V290H0Z" stroke="#33b5f0" stroke-width="6"/></svg>
+    <div id="hora"></div><div id="fecha"></div>
+    <div class="boton" id="bAjustes" style="left:110px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></div>
+    <div class="rot" style="left:69px">Ajustes</div>
+    <div class="boton" id="bTienda" style="right:110px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></svg></div>
+    <div class="rot" style="right:69px">Play Store</div>
+    <div id="colores"><span>⚙ Menú rápido</span><span><i style="background:#e0392f"></i>Temporizador</span><span><i style="background:#5fa83a"></i>Entradas</span><span><i style="background:#f2cd1f"></i>Partido</span><span><i style="background:#2a9fe0"></i>Claro / oscuro</span><span>Mantén OK: mover</span></div>
+    <div id="pista"></div>
+  </div>
+  <div class="pantalla" id="canal">
+    <div id="vista"><div id="arte"></div></div>
+    <div class="pildora" id="pMenu" style="left:355px">Menú</div>
+    <div class="pildora" id="pAbrir" style="left:1005px">Abrir</div>
+  </div>
+  <div class="pantalla" id="ajustes">
+    <div id="cab">Ajustes</div>
+    <div id="lista"></div>
+  </div>
+  <div class="capa ventana" id="ventana"></div>
+  <div class="capa" id="partido"></div>
+  <div class="capa" id="madrid"></div>
+  <div id="aviso"></div>
+  <div id="telon"></div>
+  <svg id="mano" viewBox="0 0 64 76"><path d="M22 6c0-6 10-6 10 0v24c2-4 9-3 9 2 2-4 9-2 9 3 3-3 9-1 9 4v13c0 14-8 22-21 22-10 0-15-4-20-13L8 44c-3-6 5-10 9-5l5 7Z" fill="#fff" stroke="#2b6cb0" stroke-width="3.5" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+var N=window.NOVA;
+var $=function(i){return document.getElementById(i);};
+function limpio(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function guardado(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } }
+function guardar(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+// ---------- apps: la primera página sigue el orden del diseño; el resto de apps instaladas van después
+var ORDEN=['#futbol','com.netflix.ninja','com.google.android.youtube.tv','com.disney.disneyplus',
+ 'com.amazon.amazonvideo.livingroom','com.wbd.stream','com.rcntv.rcntv','com.caracol.streaming',
+ 'com.univision.prendetv','com.spotify.tv.android','com.mercadolibre.android.mplay_tv','#tv'];
+var NOMBRES={'com.netflix.ninja':'Netflix','com.google.android.youtube.tv':'YouTube','com.disney.disneyplus':'Disney+','com.amazon.amazonvideo.livingroom':'Prime Video',
+ 'com.wbd.stream':'Max','com.rcntv.rcntv':'RCN','com.caracol.streaming':'ditu','com.univision.prendetv':'ViX','com.spotify.tv.android':'Spotify',
+ 'com.google.android.youtube.tvmusic':'YouTube Music','com.mercadolibre.android.mplay_tv':'Mercado Play','com.iqiyi.i18n.tv':'iQIYI'};
+var OCULTAS=['com.android.tv.settings','com.android.vending'];
+var canales=[], cajas=[], paginas=1;
+
+function cargarApps(){
+  var apps=[];
+  try{ apps=JSON.parse(N.apps()); }catch(e){}
+  var porPkg={}; apps.forEach(function(a){ porPkg[a.p]=a; });
+  canales=[];
+  ORDEN.forEach(function(p){
+    if(p==='#tv') canales.push({p:'#tv',n:'TV',sub:'Entradas HDMI'});
+    else if(p==='#futbol') canales.push({p:'#futbol',n:'Real Madrid',sub:'Próximo partido'});
+    else if(porPkg[p]) canales.push(porPkg[p]);
+  });
+  apps.filter(function(a){ return ORDEN.indexOf(a.p)<0 && OCULTAS.indexOf(a.p)<0; })
+      .sort(function(a,b){ return a.n.localeCompare(b.n,'es'); }).forEach(function(a){ canales.push(a); });
+  canales.forEach(function(c){ if(NOMBRES[c.p]) c.n=NOMBRES[c.p]; });
+  porDefecto=canales.slice();
+  aplicarOrden();
+  paginas=Math.max(1,Math.ceil(canales.length/12));
+  dibujarCanales();
+}
+// ---------- orden elegido por el usuario (se guarda en el televisor); las apps nuevas van al final
+var porDefecto=[], organizar=false, llevando=false, directo=false, copia=null;
+function aplicarOrden(){
+  var o=[]; try{ o=JSON.parse(guardado('orden','[]')); }catch(e){}
+  if(!o.length) return;
+  var quedan=porDefecto.slice(), nuevo=[];
+  o.forEach(function(p){ for(var i=0;i<quedan.length;i++) if(quedan[i].p===p){ nuevo.push(quedan.splice(i,1)[0]); break; } });
+  canales=nuevo.concat(quedan);
+}
+function guardarOrden(){ guardar('orden',JSON.stringify(canales.map(function(c){return c.p;}))); }
+function posicion(){ return pag*12+fila*4+col; }
+function irA(i){ pag=Math.floor(i/12); fila=Math.floor((i%12)/4); col=i%4; }
+function empezarOrganizar(deUna){ organizar=true; directo=deUna; llevando=false; pantalla='menu'; capa=null; enBarra=null; if(deUna) levantar(); }
+function levantar(){ if(!canales[posicion()]){ bip(180); return; } copia=canales.slice(); llevando=true; abrirSonido(); }
+function soltar(){ llevando=false; copia=null; guardarOrden(); abrirSonido(); if(directo) organizar=false; }
+function cancelarOrganizar(){ if(llevando&&copia){ canales=copia; dibujarCanales(); } llevando=false; copia=null; organizar=false; }
+function teclaOrganizar(k){
+  if(k==='Home'){ cancelarOrganizar(); bip(420); return; }
+  if(k==='Escape'){ if(llevando){ canales=copia; copia=null; llevando=false; dibujarCanales(); if(directo) organizar=false; } else organizar=false; bip(420); return; }
+  if(k==='Enter'){ if(llevando) soltar(); else levantar(); return; }
+  var i=posicion(), c=i%4, n=null;
+  if(k==='ArrowLeft') n=c>0?i-1:(pag>0?i-12+3:null);
+  else if(k==='ArrowRight') n=c<3?i+1:(pag<paginas-1?i+12-3:null);
+  else if(k==='ArrowUp') n=(i%12)>=4?i-4:null;
+  else if(k==='ArrowDown') n=(i%12)<8?i+4:null;
+  else if(k==='ChUp') n=pag<paginas-1?i+12:null;
+  else if(k==='ChDown') n=pag>0?i-12:null;
+  else return;
+  if(n===null||n<0||n>=paginas*12){ bip(180); return; }
+  if(llevando){
+    if(n>=canales.length){ if(Math.floor(n/12)>pag&&Math.floor((canales.length-1)/12)>pag) n=canales.length-1; else { bip(180); return; } }
+    var t=canales[i]; canales[i]=canales[n]; canales[n]=t; irA(n); dibujarCanales(); bip(700);
+  } else { irA(n); bip(660); }
+}
+function tono(t){ var h=0; for(var i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))%360; return 'linear-gradient(150deg,hsl('+h+',42%,46%),hsl('+((h+30)%360)+',46%,24%))'; }
+function cara(c,grande){
+  if(c.p==='#tv') return {f:'linear-gradient(160deg,#6c7486,#3b4150)',h:'<b>TV</b><small>'+c.sub+'</small>'};
+  if(c.p==='#futbol') return {f:'linear-gradient(160deg,#2c4488,#0a1230)',h:'<b style="color:#f0cf74">Real Madrid</b><small>'+c.sub+'</small>'};
+  if(c.b) return {f:'#111',h:'<img class="banda" src="https://novax.app/img/'+encodeURIComponent(c.p)+'" alt="">'};
+  return {f:tono(c.p),h:'<img class="ico" src="https://novax.app/ico/'+encodeURIComponent(c.p)+'" alt=""><b>'+limpio(c.n)+'</b>'};
+}
+function dibujarCanales(){
+  var cont=$('paginas'); cont.innerHTML=''; cont.style.width=(paginas*1920)+'px'; cajas=[];
+  for(var i=0;i<paginas*12;i++){
+    var c=canales[i], d=document.createElement('div'), p=Math.floor(i/12), j=i%12;
+    d.className='canal'; d.style.left=(p*1920+135+(j%4)*420)+'px'; d.style.top=(56+Math.floor(j/4)*250)+'px';
+    if(c){ var k=cara(c); d.innerHTML='<div class="cara" style="background:'+k.f+'">'+k.h+'</div>'; }
+    else d.innerHTML='<div class="cara vacio">TV</div>';
+    cont.appendChild(d); cajas.push(d);
+  }
+  if(pag>=paginas){ pag=0; fila=0; col=0; }
+}
+
+// ---------- estado
+var pantalla='menu', capa=null, pag=0, col=1, fila=0, enBarra=null, actual=null, boton=1, aj=0, sel=0, mx=0, entradas=[];
+var D=null, liga=true, abajo=false;
+if(guardado('musica_satie','0')!=='1'){ guardar('musica','1'); guardar('musica_satie','1'); }
+if(N.ponerOscuro&&guardado('modo_app','0')!=='1'){ N.ponerOscuro(guardado('oscuro','0')==='1'); guardar('modo_app','1'); }
+function leerModo(){ return N.oscuro?N.oscuro():guardado('oscuro','0')==='1'; }
+function refrescarModo(){ oscuro=leerModo(); pintar(); }
+var oscuro=leerModo(), musica=guardado('musica','0')==='1';
+
+// ---------- sonidos y música propios
+var ac=null, reloj=null, paso=0;
+function audio(){ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }
+function nota(f,cuando,dur,vol,tipo,salida){ var a=audio(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+cuando;
+  o.type=tipo||'sine'; o.frequency.value=f; g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(salida||a.destination); o.start(t); o.stop(t+dur+.05); }
+function bip(f){ try{nota(f,0,.09,.09);}catch(e){} }
+function abrirSonido(){ try{ [523,659,784,1047].forEach(function(f,i){nota(f,i*.07,.35,.07,'triangle');}); }catch(e){} }
+// Gymnopédie n.º 1 de Erik Satie (1888, dominio público), tocada aquí mismo como un piano suave. 3 tiempos por compás.
+var TIEMPO=0.8, compasN=0, sigCompas=0, bus=null;
+var MELODIA=[ [[739.99,1,1],[880,2,1]], [[783.99,0,1],[739.99,1,1],[554.37,2,1]], [[493.88,0,1],[554.37,1,1],[587.33,2,1]], [[440,0,3]],
+  [[369.99,0,12]], [], [], [] ];                                    // fa# sostenido cuatro compases
+function piano(f,cuando,dur,vol){ nota(f,cuando,dur,vol,'triangle',bus); nota(f*2,cuando,dur*.55,vol*.16,'sine',bus); }
+function tocar(){
+  try{
+    var a=audio(); if(!bus){ bus=a.createGain(); bus.gain.value=1; bus.connect(a.destination); }
+    if(sigCompas<a.currentTime) sigCompas=a.currentTime+.1;
+    while(sigCompas<a.currentTime+1.4){                                  // se programa un compás a la vez
+      var t0=sigCompas-a.currentTime, sol=compasN%2===0;
+      piano(sol?98:73.42, t0, TIEMPO*3, .07);                          // bajo: sol / re
+      (sol?[246.94,293.66,369.99]:[220,277.18,369.99]).forEach(function(f){ piano(f,t0+TIEMPO,TIEMPO*2.2,.022); });
+      if(compasN>=4) MELODIA[(compasN-4)%8].forEach(function(n){ piano(n[0],t0+n[1]*TIEMPO,n[2]*TIEMPO*1.15,.085); });
+      sigCompas+=TIEMPO*3; compasN++; if(compasN>=12) compasN=4;         // 4 compases de entrada y luego la frase en bucle
+    }
+  }catch(e){}
+}
+function sonarMusica(){ clearInterval(reloj); reloj=null; if(musica){ if(!cortina){ tocar(); reloj=setInterval(tocar,400); } } else if(bus){ try{ bus.disconnect(); }catch(e){} bus=null; compasN=0; sigCompas=0; } }
+// antes de abrir una app la pantalla queda en negro: así al volver no se asoma un cuadro viejo
+var tTelon=null;
+function telon(si){ clearTimeout(tTelon); $('telon').style.display=si?'block':'none'; }
+function abrirApp(c){ telon(true); tTelon=setTimeout(function(){
+  if(N.abrir(c.p)) tTelon=setTimeout(function(){ telon(false); },4000);
+  else { telon(false); pantalla='menu'; pintar(); aviso('No pude abrir '+c.n); } },120); }
+// mientras está la intro (o la portada) la música del menú espera
+var cortina=true;
+function cortinaPuesta(){ cortina=true; clearInterval(reloj); reloj=null; try{ if(ac) ac.suspend(); }catch(e){} }
+function cortinaFuera(){ cortina=false; try{ if(ac) ac.resume(); }catch(e){} sonarMusica(); }
+function alSalir(){ clearTimeout(tTelon); $('escena').classList.add('quieto'); if(pantalla==='canal'){ pantalla='menu'; pintar(); } clearInterval(reloj); reloj=null; try{ if(ac) ac.suspend(); }catch(e){} }
+function alVolver(){ if(pantalla==='canal') pantalla='menu'; setTimeout(function(){ $('escena').classList.remove('quieto'); },120); oscuro=leerModo(); reloj_(); try{ if(ac&&!cortina) ac.resume(); }catch(e){} sonarMusica(); pedirFutbol(); pintar(); tTelon=setTimeout(function(){ telon(false); },80); }
+function recargarApps(){ cargarApps(); pintar(); }
+
+var tAviso=null;
+function aviso(t){ var a=$('aviso'); a.textContent=t; a.className='ver'; clearTimeout(tAviso); tAviso=setTimeout(function(){a.className='';},2600); }
+
+// ---------- reloj
+var DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'], MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function hhmm(t){ var h=t.getHours(),m=t.getMinutes(); return ((h%12)||12)+':'+(m<10?'0':'')+m; }
+function hora12(t){ return hhmm(t)+(t.getHours()<12?' a. m.':' p. m.'); }
+function fechaLarga(ms){ var t=new Date(ms); return DIAS[t.getDay()]+' '+t.getDate()+' de '+MESES[t.getMonth()]; }
+function reloj_(){ var n=new Date(); $('hora').textContent=hhmm(n); $('fecha').textContent=DIAS[n.getDay()].slice(0,3)+' '+n.getDate()+'/'+(n.getMonth()+1); }
+setInterval(function(){ reloj_(); if(capa==='madrid') pintarMadrid(); },15000);
+
+// ---------- fútbol
+function pedirFutbol(){ try{ N.futbol(); }catch(e){} }
+function recibirFutbol(d){ D=d; if(capa==='madrid') pintarMadrid(); if(capa==='partido') pintarTarjeta(); }
+setInterval(function(){ if(capa==='madrid'||capa==='partido') pedirFutbol(); },60000);
+function escudo(u,t){ return u?'<img src="'+limpio(u)+'" style="width:'+t+'px;height:'+t+'px;object-fit:contain" alt="">':'<em class="sinescudo" style="width:'+t+'px;height:'+t+'px"></em>'; }
+function proximo(){ if(!D) return null; var a=D.liga.prox,b=D.ucl.prox; return (a&&b)?(a.ms<b.ms?a:b):(a||b); }
+function pintarTarjeta(){
+  var p=proximo();
+  if(!p){ $('partido').innerHTML='<h2>PRÓXIMO PARTIDO</h2><p style="margin-top:200px">'+(D?'No hay partidos programados':'Cargando datos…')+'</p>'; return; }
+  $('partido').innerHTML='<h2>'+(p.vivo?'● EN VIVO':'PRÓXIMO PARTIDO')+'</h2><div class="duelo"><div>'+escudo(p.local.l,170)+'<b>'+limpio(p.local.n)+'</b></div><i>'+(p.vivo?limpio(p.local.goles)+' - '+limpio(p.visit.goles):'vs')+'</i><div>'+escudo(p.visit.l,170)+'<b>'+limpio(p.visit.n)+'</b></div></div><p>'+fechaLarga(p.ms)+' · '+hora12(new Date(p.ms))+'</p><small>Toca amarillo para cerrar  ·  Mantenlo para ver la tabla</small>';
+}
+function faltan(ms){ var s=Math.max(0,Math.floor((ms-Date.now())/1000)); function d(n){return (n<10?'0':'')+n;} return [[d(Math.floor(s/86400)),'DÍAS'],[d(Math.floor(s%86400/3600)),'HORAS'],[d(Math.floor(s%3600/60)),'MIN']]; }
+function lado(q,pos,papel){ return '<div class="eq" style="'+pos+':40px">'+escudo(q.l,200)+'<b style="'+(q.yo?'color:#f0cf74;':'')+(q.n.length>13?'font-size:36px':'')+'">'+limpio(q.n)+'</b><small>'+papel+'</small></div>'; }
+function pintarMadrid(){
+  var m=$('madrid');
+  var cab='<svg class="cancha" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" stroke="#fff" stroke-width="3"><path d="M622 0V1080"/><circle cx="622" cy="540" r="300"/><circle cx="622" cy="540" r="8" fill="#fff"/><path d="M0 240H220V840H0M0 380H90V700H0"/></svg>'
+    +'<div class="k"><i></i>MADRIDISTA</div><div class="tabs"><span class="'+(liga?'on':'')+'">LaLiga</span><span class="'+(liga?'':'on')+'">Champions</span></div><div class="hora">'+hora12(new Date())+'</div>';
+  if(!D){ m.innerHTML=cab+'<div style="position:absolute;left:72px;top:300px;font-size:48px">Cargando datos…</div>'; return; }
+  var C=liga?D.liga:D.ucl, p=C.prox;
+  var forma=(C.ultimos||[]).map(function(r){
+    var t=r.r==='G'?['GANÓ','#5fd07a']:r.r==='E'?['EMPATE','#c8cde0']:['PERDIÓ','#ff7466'];
+    return '<div class="res" style="border-top-color:'+t[1]+'"><i style="color:'+t[1]+'">'+t[0]+'</i><div class="marc">'+escudo(r.l,46)+'<b>'+limpio(r.m)+'</b></div><span>'+(r.casa?'vs ':'en ')+limpio(r.rival)+'</span></div>'; }).join('');
+  var tabla=C.tabla||[], ini=abajo?10:0;
+  var filas='<div class="fl enc"><span class="n">#</span><span class="e">EQUIPO</span><span>PJ</span><span>DG</span><span class="p">PTS</span></div>';
+  tabla.slice(ini,ini+10).forEach(function(f){
+    var zona=liga?(f.rank<=4?'#e6c35c':f.rank===5?'#6e8cff':f.rank>=18?'#ff6a5a':'transparent'):(f.rank<=8?'#e6c35c':f.rank<=24?'#6e8cff':'transparent');
+    filas+='<div class="fl'+(f.yo?' yo':'')+'" style="--z:'+zona+'"><span class="n">'+(f.rank||'')+'</span>'+escudo(f.l,38)+'<span class="e">'+limpio(f.n)+'</span><span>'+(f.pj||0)+'</span><span>'+(f.dg>0?'+':'')+(f.dg||0)+'</span><span class="p">'+(f.pts||0)+'</span></div>';
+  });
+  var hero='<div class="hero"><div class="comp">'+(p&&p.vivo?'● EN VIVO · ':'PRÓXIMO PARTIDO · ')+(liga?'LALIGA':'CHAMPIONS LEAGUE')+'</div>';
+  if(p){
+    hero+=lado(p.local,'left','LOCAL')+'<div class="medio"><em>'+(p.vivo?limpio(p.local.goles)+' - '+limpio(p.visit.goles):'VS')+'</em><p>'+fechaLarga(p.ms)+'<br><strong>'+hora12(new Date(p.ms))+'</strong></p></div>'+lado(p.visit,'right','VISITANTE');
+    if(!p.vivo) hero+='<div class="cuenta">'+faltan(p.ms).map(function(c){return '<div><b>'+c[0]+'</b><span>'+c[1]+'</span></div>';}).join('')+'</div>';
+  } else hero+='<div class="medio" style="top:240px"><p>Sin partidos programados</p></div>';
+  m.innerHTML=cab+hero+'</div><div class="tit">ÚLTIMOS PARTIDOS</div><div class="forma">'+forma+'</div>'
+   +'<div class="der"><h3>'+(liga?'Tabla de LaLiga':'Fase de liga · Champions')+'</h3>'+filas+'<div class="mas">'+(abajo?'▲ ver los primeros':'▼ ver más equipos')+'</div></div>'
+   +'<div class="nota">Datos y escudos: ESPN</div><div class="ayu">◀ ▶ competencia  ·  ▲ ▼ tabla  ·  Atrás volver</div>';
+}
+
+// ---------- ventanas (entradas y menú rápido)
+function filasVentana(){
+  if(capa==='entradas') return entradas.map(function(e){ return {n:e.n,v:e.conectada?'Conectada':''}; });
+  return [{n:'Entradas HDMI',v:''},{n:'Partido del Madrid',v:''},{n:'Modo',v:oscuro?'Oscuro':'Claro'},{n:'Música del menú',v:musica?'Prendida':'Apagada'},{n:'Ajustes del televisor',v:''}];
+}
+function abrirEntradas(){ try{ entradas=JSON.parse(N.entradas()); }catch(e){ entradas=[]; } if(!entradas.length){ aviso('No encontré entradas HDMI'); capa=null; return; } capa='entradas'; sel=0; abrirSonido(); }
+
+// ---------- ajustes
+var AJ=[['Organizar canales','Cambiar de lugar','organizar'],['Orden original','Volver al de fábrica','reset'],['Internet','WiFi y red','red'],['Imagen','Brillo y color','imagen'],['Sonido','Volumen y salida','sonido'],['Música del menú','','musica'],['Aspecto','','modo'],['Intro y apagado','','intro'],['Todos los ajustes','Del televisor','todos']];
+function dibujarAjustes(){
+  AJ[5][1]=musica?'Prendida':'Apagada'; AJ[6][1]=oscuro?'Oscuro':'Claro'; AJ[7][1]=(N.intro&&N.intro()==='oscura')?'Oscura':'Clara';
+  var l=$('lista');
+  if(l.children.length!==AJ.length) l.innerHTML=AJ.map(function(a,i){ return '<div class="fila" style="top:'+(192+i*96)+'px"><b>'+a[0]+'</b><span></span></div>'; }).join('');
+  for(var i=0;i<AJ.length;i++){ var d=l.children[i], cl='fila'+(i===aj?' sel':''), v=AJ[i][1]+' ›';
+    if(d.className!==cl) d.className=cl; if(d.lastChild.textContent!==v) d.lastChild.textContent=v; }
+}
+function cambiarModo(){ oscuro=!oscuro; guardar('oscuro',oscuro?'1':'0'); if(N.ponerOscuro) N.ponerOscuro(oscuro); }
+function cambiarMusica(){ musica=!musica; guardar('musica',musica?'1':'0'); sonarMusica(); }
+
+var manoEn='';
+function mano(x,y){
+  var m=$('mano'), salto=manoEn!==pantalla;           // otra pantalla: se pone de una vez donde va
+  mx=x; manoEn=pantalla;
+  if(salto) m.style.transition='none';
+  m.style.transform='translate3d('+x+'px,'+y+'px,0) rotate(-12deg)';
+  if(salto){ m.getBoundingClientRect(); m.style.transition=''; }
+}
+
+function pintar(){
+  $('escena').classList.toggle('oscuro',oscuro);
+  ['menu','canal','ajustes'].forEach(function(p){ $(p).className='pantalla'+(p===pantalla?' ver':''); });
+  var conMano=!capa;
+  if(pantalla==='menu'){
+    $('paginas').style.transform='translateX('+(-pag*1920)+'px)';
+    var idx=pag*12+fila*4+col;
+    cajas.forEach(function(d,i){ d.className='canal'+(!enBarra&&i===idx?' sel'+(llevando?' lleva':''):''); });
+    $('pista').style.display=organizar?'block':'none';
+    $('colores').style.visibility=organizar?'hidden':'visible';
+    $('pista').textContent=llevando?'Mueve con las flechas  ·  OK para dejarlo aquí  ·  Atrás cancela':'Elige un canal y pulsa OK para levantarlo  ·  Atrás para terminar';
+    $('bAjustes').className='boton'+(enBarra==='ajustes'?' sel':''); $('bTienda').className='boton'+(enBarra==='tienda'?' sel':'');
+    $('izq').style.opacity=pag>0?1:0; $('der').style.opacity=pag<paginas-1?1:0;
+    var g=$('globo'), c=canales[idx];
+    if(!enBarra&&c){ g.style.opacity=1; g.textContent=c.n; g.style.left=(135+col*420+195)+'px'; g.style.top=(fila<2?56+fila*250+226:56+fila*250-48)+'px'; } else g.style.opacity=0;
+    if(enBarra) mano(enBarra==='ajustes'?210:1740,965); else mano(135+col*420+290,56+fila*250+140);
+  }
+  if(pantalla==='canal'){
+    var k=cara(actual,true), a=$('arte'); a.style.background=k.f;
+    if(a.dataset.p!==actual.p){ a.innerHTML=k.h; a.dataset.p=actual.p; }
+    $('pMenu').className='pildora'+(boton===0?' sel':''); $('pAbrir').className='pildora'+(boton===1?' sel':'');
+    mano(boton===0?775:1425,960);
+  }
+  if(pantalla==='ajustes'){ dibujarAjustes(); mano(1505,232+aj*96); }
+  var v=$('ventana');
+  if(capa==='entradas'||capa==='panel'){
+    v.innerHTML='<h2>'+(capa==='entradas'?'Entradas':'Menú rápido')+'</h2>'+filasVentana().slice(0,7).map(function(f,i){ return '<div class="op'+(i===sel?' sel':'')+'" style="'+(i===sel?'border-color:#33b5f0':'')+'">'+limpio(f.n)+'<span>'+limpio(f.v)+' ›</span></div>'; }).join('');
+    v.className='capa ventana ver';
+  } else v.className='capa ventana';
+  $('partido').className='capa'+(capa==='partido'?' ver':'');
+  $('madrid').className='capa'+(capa==='madrid'?' ver':'');
+  if(capa==='partido') pintarTarjeta();
+  if(capa==='madrid') pintarMadrid();
+  $('mano').style.opacity=conMano?1:0;
+}
+
+function abrirCanal(c){
+  if(c.p==='#tv'){ abrirEntradas(); return; }
+  if(c.p==='#futbol'){ capa='madrid'; liga=true; abajo=false; pedirFutbol(); abrirSonido(); return; }
+  actual=c; boton=1; pantalla='canal'; abrirSonido();
+}
+
+function tecla(k){
+  var atras=k==='Escape';
+  if($('telon').style.display==='block'){ if(k!=='Home') return; telon(false); }
+  if(organizar){ teclaOrganizar(k); pintar(); return; }
+  if(k==='EnterLong'){ if(pantalla==='menu'&&!capa&&!enBarra&&canales[posicion()]) empezarOrganizar(true); else tecla('Enter'); pintar(); return; }
+  if(k==='Home'){ capa=null; pantalla='menu'; enBarra=null; pag=0; fila=0; col=1; bip(420); }
+  else if(k==='Green'){ capa=null; abrirSonido(); N.barra(); }
+  else if(k==='Yellow'){ if(capa==='partido'||capa==='madrid') capa=null; else { capa='partido'; pedirFutbol(); abrirSonido(); } }
+  else if(k==='YellowLong'){ capa='madrid'; liga=true; abajo=false; pedirFutbol(); abrirSonido(); }
+  else if(k==='Blue'){ cambiarModo(); bip(1000); aviso(oscuro?'Modo oscuro':'Modo claro'); }
+  else if(k==='TV'){ abrirEntradas(); }
+  else if(capa==='madrid'){
+    if(atras){ capa=null; bip(420); }
+    else if(k==='ArrowLeft'||k==='ArrowRight'){ liga=!liga; abajo=false; bip(660); }
+    else if(k==='ArrowDown'){ abajo=true; bip(880); } else if(k==='ArrowUp'){ abajo=false; bip(880); }
+  }
+  else if(capa==='partido'){ if(atras||k==='Enter'){ capa=null; bip(420); } }
+  else if(capa){
+    var n=filasVentana().slice(0,7).length;
+    if(atras){ capa=null; bip(420); }
+    else if(k==='ArrowUp'&&sel>0){ sel--; bip(880); }
+    else if(k==='ArrowDown'&&sel<n-1){ sel++; bip(880); }
+    else if(k==='Enter'){
+      if(capa==='entradas'){ var e=entradas[sel]; capa=null; if(e&&!N.abrirEntrada(e.id)) aviso('No pude abrir esa entrada'); }
+      else if(sel===0) abrirEntradas();
+      else if(sel===1){ capa='madrid'; liga=true; abajo=false; pedirFutbol(); }
+      else if(sel===2){ cambiarModo(); bip(1000); }
+      else if(sel===3){ cambiarMusica(); bip(1000); }
+      else { capa=null; N.ajustes('todos'); }
+    }
+  }
+  else if(pantalla==='menu'){
+    if(k==='ArrowLeft'){ if(enBarra){enBarra='ajustes';bip(660);} else if(col>0){col--;bip(660);} else if(pag>0){pag--;col=3;bip(520);} }
+    else if(k==='ArrowRight'){ if(enBarra){enBarra='tienda';bip(660);} else if(col<3){col++;bip(660);} else if(pag<paginas-1){pag++;col=0;bip(620);} }
+    else if(k==='ArrowUp'){ if(enBarra){col=enBarra==='ajustes'?0:3;fila=2;enBarra=null;bip(880);} else if(fila>0){fila--;bip(880);} }
+    else if(k==='ArrowDown'){ if(!enBarra){ if(fila<2){fila++;bip(880);} else {enBarra=col<2?'ajustes':'tienda';bip(440);} } }
+    else if(k==='ChUp'&&pag<paginas-1){ pag++; enBarra=null; bip(620); }
+    else if(k==='ChDown'&&pag>0){ pag--; enBarra=null; bip(520); }
+    else if(k==='Enter'){
+      if(enBarra==='ajustes'){ pantalla='ajustes'; aj=0; abrirSonido(); }
+      else if(enBarra==='tienda'){ abrirSonido(); if(!N.abrir('com.android.vending')) aviso('No pude abrir Play Store'); }
+      else { var c=canales[pag*12+fila*4+col]; if(c) abrirCanal(c); else { bip(180); aviso('Este espacio está libre'); } }
+    }
+  }
+  else if(pantalla==='canal'){
+    if(k==='ArrowLeft'){boton=0;bip(660);} else if(k==='ArrowRight'){boton=1;bip(660);}
+    else if(atras||(k==='Enter'&&boton===0)){ pantalla='menu'; bip(420); }
+    else if(k==='Enter'){ abrirSonido(); abrirApp(actual); }
+  }
+  else if(pantalla==='ajustes'){
+    if(k==='ArrowUp'&&aj>0){aj--;bip(880);} else if(k==='ArrowDown'&&aj<AJ.length-1){aj++;bip(880);}
+    else if(atras){ pantalla='menu'; bip(420); }
+    else if(k==='Enter'){
+      var q=AJ[aj][2];
+      if(q==='organizar'){ pag=0; fila=0; col=0; empezarOrganizar(false); abrirSonido(); }
+      else if(q==='reset'){ guardar('orden','[]'); cargarApps(); aviso('Canales en su orden original'); bip(1000); }
+      else if(q==='musica'){ cambiarMusica(); bip(1000); }
+      else if(q==='modo'){ cambiarModo(); bip(1000); }
+      else if(q==='intro'){ if(N.cambiarIntro){ cortinaPuesta(); N.cambiarIntro(); } }
+      else { bip(700); if(!N.ajustes(q)) aviso('No pude abrir ese ajuste'); }
+    }
+  }
+  pintar();
+}
+
+function ajustar(){ var w=document.documentElement.clientWidth||window.innerWidth, h=document.documentElement.clientHeight||window.innerHeight;
+  var s=Math.min(w/1920,h/1080); if(!(s>0)) s=1; $('escena').style.transform='translate(-50%,-50%) scale('+s+')';
+  console.log('vista '+w+'x'+h+' escala '+s.toFixed(3)+' dpr '+window.devicePixelRatio); }
+window.addEventListener('resize',ajustar); window.addEventListener('load',ajustar); setTimeout(ajustar,400); setTimeout(ajustar,1500);
+// el televisor muestra "Cargando" hasta que el menú está completo: medidas puestas e imágenes de la primera página listas
+function avisarListo(){
+  var imgs=cajas.slice(0,12).map(function(d){ return d.querySelector('img'); }).filter(Boolean);
+  Promise.all(imgs.map(function(i){ return i.decode().catch(function(){}); })).then(function(){
+    ajustar(); setTimeout(function(){ if(N.listo) N.listo(); },800);        // margen para que alcance a pintarlas
+  });
+}
+ajustar(); reloj_(); cargarApps(); pintar(); avisarListo(); sonarMusica(); pedirFutbol();
+</script>
+</body>
+</html>

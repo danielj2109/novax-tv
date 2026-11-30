@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Apagado NOVA X TV en líneas</title>
+<style>html,body{margin:0;background:#000}canvas{display:block;width:100%;height:auto}</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Apagado de NOVA X TV con el estilo del de la caja: líneas blancas, formas geométricas y nada más.
+// La nave (dibujo propio, con la silueta de un caza como el primero de No Man's Sky) se traza sola, carga el
+// hipermotor y salta. Tiempos según el sonido de la caja (5,6 s). ?oscuro=0 invierte los colores; ?cuadros=1 saca los cuadros.
+var P=new URLSearchParams(location.search), OSCURO=P.get('oscuro')!=='0';
+var cv=document.getElementById('c'), g=cv.getContext('2d');
+var DUR=4.2, FPS=30, REAL=0, CX=960, CY=500;
+var FONDO=OSCURO?'#030408':'#f2f3f5';
+function tinta(a){ return OSCURO?'rgba(255,255,255,'+a+')':'rgba(16,20,28,'+a+')'; }
+
+// ritmo: momento del video corto -> momento de la animación original (las escenas lentas corren un poco más;
+// el encendido, el salto y el final quedan alineados con el sonido)
+var NUEVO=[0,.65,1.55,2.2,2.95,3.4,4.2], VIEJO=[0,.8,2.05,3.05,4.2,4.76,5.6];
+function ritmo(s){ for(var i=1;i<NUEVO.length;i++) if(s<=NUEVO[i]) return VIEJO[i-1]+(VIEJO[i]-VIEJO[i-1])*(s-NUEVO[i-1])/(NUEVO[i]-NUEVO[i-1]); return VIEJO[VIEJO.length-1]; }
+function lim(v){ return v<0?0:v>1?1:v; }
+function tramo(t,a,b){ return lim((t-a)/(b-a)); }
+function suave(x){ return 1-Math.pow(1-x,3); }
+function acelera(x){ return x*x*x; }
+function doble(x){ return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+var semilla=23; function azar(){ semilla=(semilla*16807)%2147483647; return semilla/2147483647; }
+var ESTRELLAS=[]; for(var i=0;i<480;i++) ESTRELLAS.push({x:azar()*1920,y:azar()*1080,r:.8+Math.pow(azar(),3)*2.4,v:.35+azar()*.65,a:.25+azar()*.65});
+
+function salto(t){ return acelera(tramo(t,4.2,4.95)); }
+function avance(t){ var x=Math.max(0,t-3.1), y=Math.max(0,t-4.2); return 130*x*x+2600*Math.pow(y,3); }
+function estrellas(t){
+  var sale=suave(tramo(t,.2,.8))*(1-tramo(t,5.0,5.3)); if(sale<=0) return;
+  var s=salto(t), rec=avance(t); g.lineCap='butt';
+  ESTRELLAS.forEach(function(e,i){
+    if(i>=220&&s<=0) return;
+    var x=((e.x-rec*e.v)%1920+1920)%1920, largo=e.r+s*s*(240+620*e.v)+tramo(t,3.1,3.5)*14*e.v;
+    var a=sale*e.a*(i>=220?s:1);
+    g.fillStyle=tinta(a); g.fillRect(x,e.y,largo,s>0?Math.max(1,e.r*.75):e.r);
+  });
+}
+// ---------- el menú: solo sus contornos, que giran hacia el centro
+function menu(t){
+  g.lineWidth=2.5;
+  for(var i=0;i<12;i++){
+    var c=i%4, f=Math.floor(i/4), x=135+c*420+195, y=56+f*250+111;
+    var lejos=Math.hypot(x-CX,y-CY)/760, ini=.04+(1-lim(lejos))*.14, p=acelera(tramo(t,ini,ini+.42)); if(p>=1) continue;
+    var an=p*1.5, dx=x-CX, dy=y-CY, k=1-p;
+    g.save(); g.translate(CX+(dx*Math.cos(an)-dy*Math.sin(an))*k, CY+(dx*Math.sin(an)+dy*Math.cos(an))*k); g.rotate(an*1.3); g.scale(k,k);
+    g.strokeStyle=tinta(.35+.55*p); g.strokeRect(-195,-111,390,222); g.restore();
+  }
+}
+// ---------- la N, blanca como en la intro de la caja
+function poli(pts){ g.beginPath(); pts.forEach(function(p,i){ i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); }); g.closePath(); }
+var IZQ=[[798,339],[888.7,483],[888.7,690],[798,690]], CINTA=[[804,329.2],[895.5,329.2],[1116,690],[1024.5,690]], DER=[[1032,329.2],[1122.7,329.2],[1122.7,681],[1032,537]];
+function letraN(t){
+  var entra=suave(tramo(t,.40,.66)), va=acelera(tramo(t,.80,1.02)); if(entra<=0||va>=1) return;
+  g.save(); g.globalAlpha=entra*(1-va); g.translate(CX,CY); var s=.72*(1-va*.8); g.scale(s,s); g.translate(-960,-510);
+  [IZQ,DER,CINTA].forEach(function(p){ poli(p); g.fillStyle=tinta(1); g.fill(); }); g.restore();
+}
+// ---------- la nave en líneas. Cada pieza se traza sola (p de 0 a 1) y tapa lo que queda detrás
+function pieza(pts,p,ancho,fuerza){
+  if(p<=0) return;
+  var largo=0; for(var i=0;i<pts.length;i++){ var a=pts[i], b=pts[(i+1)%pts.length]; largo+=Math.hypot(b[0]-a[0],b[1]-a[1]); }
+  poli(pts); g.save(); g.globalAlpha*=suave(lim(p*1.6-.6)); g.fillStyle=FONDO; g.fill(); g.restore();
+  g.setLineDash([largo*suave(p),largo*2]); g.lineWidth=ancho||3; g.strokeStyle=tinta(fuerza===undefined?.95:fuerza); g.stroke(); g.setLineDash([]);
+}
+function raya(x1,y1,x2,y2,p,fuerza,ancho){
+  if(p<=0) return; var k=suave(p); g.beginPath(); g.moveTo(x1,y1); g.lineTo(x1+(x2-x1)*k,y1+(y2-y1)*k); g.lineWidth=ancho||1.6; g.strokeStyle=tinta(fuerza===undefined?.6:fuerza); g.stroke();
+}
+function aro(x,y,r,p,ancho,fuerza,lleno){
+  if(p<=0) return; g.beginPath(); g.arc(x,y,r,0,7); if(lleno&&p>.5){ g.fillStyle=FONDO; g.fill(); }
+  g.beginPath(); g.arc(x,y,r,-1.57,-1.57+6.284*suave(p)); g.lineWidth=ancho||2.5; g.strokeStyle=tinta(fuerza===undefined?.95:fuerza); g.stroke();
+}
+function caza(q){                                   // q(a,b) = avance del trazo de las piezas que van de a hasta b
+  var i;
+  // alerón del otro lado
+  pieza([[-128,-30],[-210,-128],[-186,-132],[-92,-40]],q(0,.5),2,.45);
+  // joroba, torre y antena
+  pieza([[-104,-40],[-80,-88],[-22,-88],[16,-40]],q(.2,.7),3);
+  pieza([[-62,-76],[-34,-76],[-22,-56],[-70,-56]],q(.45,.8),1.6,.75);
+  pieza([[-66,-88],[-60,-100],[-40,-100],[-34,-88]],q(.5,.8),2);
+  raya(-54,-100,-62,-160,q(.65,.9),.9,2); aro(-62.6,-165,5,q(.8,1),2);
+  // cuerpo y tobera
+  pieza([[-170,-22],[-142,-42],[28,-42],[56,-34],[56,38],[16,44],[-132,40],[-170,18]],q(.05,.6),3);
+  pieza([[-192,-16],[-170,-22],[-170,18],[-192,12]],q(.3,.65),2.5);
+  // morro
+  pieza([[56,-34],[150,-28],[200,-6],[200,14],[168,34],[56,38]],q(.15,.7),3);
+  raya(104,-31,104,36,q(.55,.9)); raya(56,-4,150,-4,q(.55,.9));
+  pieza([[152,6],[200,6],[200,14],[172,32],[152,33]],q(.55,.85),1.6,.75);
+  for(i=0;i<3;i++) raya(160,13+i*6,188-i*5,13+i*6,q(.75,1),.75);
+  aro(180,-11,4.5,q(.8,1),2);
+  // cabina
+  pieza([[40,-37],[62,-70],[104,-70],[138,-29]],q(.3,.75),3);
+  raya(92,-70,98,-32,q(.65,.95),.75); raya(55,-52,70,-64,q(.75,1),.9,3);
+  // arma inferior
+  pieza([[-60,42],[26,44],[26,54],[-52,55]],q(.5,.85),2);
+  raya(26,49,66,49,q(.7,1),.9,2.5);
+  // turbina del costado
+  pieza([[-122,-24],[-30,-28],[-30,42],[-122,36]],q(.25,.75),2.5);
+  raya(-100,-25,-100,37,q(.55,.9)); raya(-76,-26,-76,39,q(.55,.9));
+  aro(-30,7,35,q(.45,.9),3,.95,true); aro(-30,7,23,q(.55,.95),1.6,.7); aro(-30,7,8,q(.7,1),2.5);
+  for(i=0;i<8;i++){ var a=i*.785; raya(-30+Math.cos(a)*23,7+Math.sin(a)*23,-30+Math.cos(a)*35,7+Math.sin(a)*35,q(.75,1),.55); }
+  // ala y alerones en V con sus costillas
+  pieza([[-212,10],[-66,4],[-76,20],[-206,20]],q(.35,.8),2.5);
+  pieza([[-186,8],[-278,-112],[-250,-120],[-148,6]],q(.1,.65),3);
+  raya(-172,6,-262,-112,q(.55,.95));
+  for(i=1;i<=3;i++) raya(-186-23*i,8-30*i,-148-25.5*i,6-31.5*i,q(.65,1));
+  raya(-269,-100,-241,-109,q(.75,1),.95,2.5);
+  pieza([[-190,16],[-252,86],[-228,90],[-156,18]],q(.2,.7),3);
+  for(i=1;i<=2;i++) raya(-190-20.6*i,16+23.3*i,-156-24*i,18+24*i,q(.7,1));
+}
+function llama(x,y,alto,fuerza,t,fase){            // un triángulo fino que se desvanece, como en la caja
+  if(fuerza<=0) return;
+  var largo=(50+190*fuerza+260*fuerza*fuerza)*(.93+.07*Math.sin(t*67+fase)), d=g.createLinearGradient(x,0,x-largo,0);
+  d.addColorStop(0,tinta(Math.min(1,fuerza*1.8))); d.addColorStop(1,tinta(0));
+  g.fillStyle=d; g.beginPath(); g.moveTo(x,y-alto*(.5+.5*fuerza)); g.lineTo(x-largo,y); g.lineTo(x,y+alto*(.5+.5*fuerza)); g.fill();
+}
+function posicion(t){                               // dónde está la nave en cada momento
+  var entra=suave(tramo(t,.9,2.1)), seva=acelera(tramo(t,4.78,4.98));
+  var golpe=Math.sin(tramo(t,2.08,2.45)*Math.PI), tiembla=(t>=3.1?(1-tramo(t,3.1,3.55))*8:0)+tramo(t,4.2,4.8)*4*(1-seva);
+  return {x:CX+25-90*doble(tramo(t,4.3,4.78))+1800*seva+Math.sin(t*83)*tiembla, y:CY+10+Math.sin(t*2.6)*6*(1-tramo(t,4.2,4.6))+golpe*9+Math.cos(t*97)*tiembla,
+          an:-.42*(1-entra)+Math.sin(t*1.9)*.012, s:.84+.38*entra, seva:seva};
+}
+function nave(t){
+  if(t<.9) return; var m=posicion(t); if(m.seva>=1) return;
+  var fuego=.2*tramo(t,1.7,2.0)+.12*tramo(t,2.1,3.05)+.45*suave(tramo(t,3.08,3.25))+.23*tramo(t,4.25,4.8);
+  var trazo=tramo(t,.9,2.05);
+  g.save(); g.translate(m.x,m.y); g.rotate(m.an); g.scale(m.s*(1+m.seva*2.8),m.s*(1-m.seva*.6)); g.globalAlpha=1-tramo(t,4.9,4.98); g.lineJoin='miter'; g.lineCap='butt';
+  llama(-192,-2,13,fuego,t,0); llama(-170,29,7,fuego*.85,t,2);
+  caza(function(a,b){ return tramo(trazo,a,b); });
+  g.restore();
+}
+// círculo de rayas con flecha, letreros y carga del hipermotor, como los planos de la caja
+function planos(t){
+  var a=suave(tramo(t,1.3,1.6))*(1-tramo(t,2.95,3.15));
+  if(a>0){ g.save(); g.globalAlpha=a*.5; g.translate(CX,CY); g.rotate(t*1.1); g.strokeStyle=tinta(.8); g.lineWidth=1.6; g.setLineDash([26,22]); g.beginPath(); g.arc(0,0,355,0,6.0); g.stroke(); g.setLineDash([]);
+    g.translate(355,0); g.beginPath(); g.moveTo(-14,-18); g.lineTo(0,2); g.lineTo(14,-18); g.stroke(); g.restore(); }
+  var b=suave(tramo(t,1.95,2.2))*(1-tramo(t,3.0,3.15));
+  if(b>0){ var m=posicion(t); g.save(); g.globalAlpha=b; g.font='400 27px "Segoe UI",sans-serif'; g.letterSpacing='2px'; g.lineWidth=1.5;
+    [[-30,7,1,1,'PROPULSIÓN',170],[88,-70,1,-1,'CABINA',100]].forEach(function(n){
+      var x=m.x+n[0]*m.s, y=m.y+n[1]*m.s, x2=x+n[2]*120, y2=y+n[3]*n[5];
+      g.fillStyle=tinta(1); g.beginPath(); g.arc(x,y,4.5,0,7); g.fill(); g.strokeStyle=tinta(.85); g.beginPath(); g.moveTo(x,y); g.lineTo(x2,y2); g.lineTo(x2+40,y2); g.stroke(); g.fillText(n[4],x2+52,y2+9); });
+    g.restore(); }
+  var c=suave(tramo(t,2.1,2.3))*(1-tramo(t,3.7,3.95));
+  if(c>0){ var p=Math.round(100*tramo(t,2.15,3.1)); g.save(); g.globalAlpha=c; g.textAlign='center'; g.font='400 28px "Segoe UI",sans-serif'; g.letterSpacing='3px'; g.fillStyle=tinta(.65);
+    g.fillText(p<100?'HIPERMOTOR · '+p+' %':'HIPERMOTOR LISTO',CX,968); g.restore(); }
+}
+function tablero(t){
+  var a=suave(tramo(t,.62,.95))*(1-tramo(t,4.9,5.1)); if(a<=0) return;
+  g.save(); g.globalAlpha=a; g.font='600 28px "Segoe UI",sans-serif'; g.letterSpacing='1px'; g.fillStyle=tinta(1);
+  g.fillText('NOVA X',84,86); g.font='400 28px "Segoe UI",sans-serif'; g.fillStyle=tinta(.55); g.fillText('APAGANDO SISTEMA',220,86);
+  g.textAlign='right'; g.fillText('T+0'+REAL.toFixed(1),1836,86);
+  g.fillStyle=tinta(.25); g.fillRect(84,1010,1752,2); g.fillStyle=tinta(.95); g.fillRect(84,1010,1752*lim(t/4.8),2); g.restore();
+}
+// al saltar queda una línea con un punto, como en la caja; luego la línea se recoge hasta apagarse
+function final_(t){
+  var x=tramo(t,4.84,5.02); if(x<=0) return;
+  var recoge=doble(tramo(t,5.2,5.45)), apaga=tramo(t,5.43,5.55); if(apaga>=1) return;
+  var der=CX+(1920-CX+40)*suave(x), izq=CX-420+420*suave(tramo(t,4.9,5.18));
+  if(t>5.12){ izq=CX-(CX)*(1-recoge)*suave(tramo(t,5.1,5.2))-6*recoge; der=CX+(1920-CX)*(1-recoge)+6*recoge; }
+  g.save(); g.globalAlpha=1-apaga; g.fillStyle=tinta(1); g.fillRect(izq,CY-2.5,Math.max(6,der-izq),5);
+  var p=1-tramo(t,4.98,5.14); if(p>0){ g.globalAlpha=p*.85; g.beginPath(); g.arc(Math.min(der,1840),CY,16+70*tramo(t,4.84,5.1),0,7); g.fill(); }
+  if(recoge>=1){ g.beginPath(); g.arc(CX,CY,7*(1-apaga),0,7); g.fill(); }
+  g.restore();
+}
+
+function cuadro(t){
+  g.fillStyle=FONDO; g.fillRect(0,0,1920,1080);
+  estrellas(t); menu(t); letraN(t);
+  var aro_=tramo(t,3.08,3.6); if(aro_>0&&aro_<1){ g.strokeStyle=tinta(.7*(1-aro_)); g.lineWidth=3; g.beginPath(); g.arc(CX-235,CY+10,60+700*suave(aro_),0,7); g.stroke(); }
+  planos(t); nave(t); tablero(t); final_(t);
+  var negro=OSCURO?0:tramo(t,5.3,5.55); if(negro>0){ g.fillStyle='rgba(0,0,0,'+negro+')'; g.fillRect(0,0,1920,1080); }   // la clara también acaba en negro
+}
+
+if(P.get('cuadros')==='1'){
+  var pre=document.createElement('pre'); pre.id='salida'; var n=Math.round(DUR*FPS), partes=[];
+  for(var i=0;i<n;i++){ REAL=i/FPS; cuadro(ritmo(REAL)); partes.push(cv.toDataURL('image/jpeg',.95).split(',')[1]); }
+  pre.textContent=partes.join('\n'); pre.style.display='none'; document.body.appendChild(pre);
+} else {
+  var t0=null; (function anda(ms){ if(t0===null) t0=ms||0; REAL=Math.min(DUR,(((ms||0)-t0)/1000)%(DUR+1)); cuadro(ritmo(REAL)); requestAnimationFrame(anda); })();
+}
+</script>
+</body>
+</html>
